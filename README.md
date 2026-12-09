@@ -57,7 +57,20 @@
 
 基于 llama.cpp 的 JNI 推理引擎 + Jetpack Compose 界面，内置 1.25-bit（STQ1_0）内核移植、预填充优化和线程池修复。语音识别使用 sherpa-onnx。
 
-完整的测试平台数据、基准和构建说明见 [README-upstream.md](README-upstream.md)。
+完整的测试平台数据、基准见 [README-upstream.md](README-upstream.md)。
+
+### 从源码构建
+
+如果只想**使用** App，直接下载 Releases 里的 APK 即可，无需下面步骤。想自己编译的话：
+
+1. 用 Android Studio 打开 `android/` 目录（需要 Android SDK + NDK）
+2. 下载语音识别依赖 sherpa-onnx AAR（约 52 MB，未入库）：
+   `https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar`
+   放到 `android/app/libs/`，文件名保持 `sherpa-onnx-2.0.3.aar`（详见 [libs/README.md](android/app/libs/README.md)）
+3. 翻译模型（GGUF）和语音模型（ONNX）也在 `.gitignore` 中，需自行放入对应 assets 目录或按上游文档准备
+4. 点 Build → Generate Signed Bundle / APK 即可
+
+> 源码仓库刻意不含模型与大依赖，体积很小；这些大文件仅打包在 Releases 的 APK 里。
 
 ## 许可
 

@@ -23,7 +23,7 @@
 
 👉 **[前往 Releases 下载最新版 APK](https://github.com/freman123/tiger-translate/releases/latest)**（当前 v1.7）
 
-- 文件：`Tiger Translate-1.25bit-v1.7.apk`，约 763 MB
+- 文件：`Tiger.Translate-1.25bit-v1.7.apk`，约 763 MB（[直接下载](https://github.com/freman123/tiger-translate/releases/download/v1.7/Tiger.Translate-1.25bit-v1.7.apk)）
 - 要求：Android 10（API 29）及以上，**arm64-v8a** 机型（绝大多数现代手机）
 - 空间：首次启动会把内置模型解压到应用私有目录，请预留约 700 MB 可用空间
 - 安装：下载后直接安装，系统提示时允许"安装未知来源应用"即可（debug 签名，无需额外操作）

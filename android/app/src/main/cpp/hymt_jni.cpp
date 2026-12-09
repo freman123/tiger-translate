@@ -36,13 +36,13 @@ hymt::Engine *engine_of(jlong h) { return reinterpret_cast<hymt::Engine *>(h); }
 extern "C" {
 
 JNIEXPORT jstring JNICALL
-Java_com_hymt2_app_engine_NativeBridge_initBackends(JNIEnv *env, jobject, jstring dir, jstring adspDir) {
+Java_com_tigertranslate_app_engine_NativeBridge_initBackends(JNIEnv *env, jobject, jstring dir, jstring adspDir) {
     return env->NewStringUTF(hymt::init_backends(to_std(env, dir), to_std(env, adspDir)).c_str());
 }
 
 // Returns the engine handle, or 0 with *error* delivered through errOut[0].
 JNIEXPORT jlong JNICALL
-Java_com_hymt2_app_engine_NativeBridge_load(JNIEnv *env, jobject, jstring path, jint nCtx, jint nThreads,
+Java_com_tigertranslate_app_engine_NativeBridge_load(JNIEnv *env, jobject, jstring path, jint nCtx, jint nThreads,
                                             jintArray cpus, jint nThreadsBatch, jintArray batchCpus, jint flashAttn, jboolean kvQ8,
                                             jboolean offload, jobjectArray errOut) {
     hymt::EngineConfig cfg;
@@ -66,14 +66,14 @@ Java_com_hymt2_app_engine_NativeBridge_load(JNIEnv *env, jobject, jstring path, 
 }
 
 JNIEXPORT void JNICALL
-Java_com_hymt2_app_engine_NativeBridge_free(JNIEnv *, jobject, jlong h) { delete engine_of(h); }
+Java_com_tigertranslate_app_engine_NativeBridge_free(JNIEnv *, jobject, jlong h) { delete engine_of(h); }
 
 JNIEXPORT void JNICALL
-Java_com_hymt2_app_engine_NativeBridge_cancel(JNIEnv *, jobject, jlong h) { engine_of(h)->cancel(); }
+Java_com_tigertranslate_app_engine_NativeBridge_cancel(JNIEnv *, jobject, jlong h) { engine_of(h)->cancel(); }
 
 // stats out: [nPrompt, nGen, ttftMs, prefillMs, decodeMs]; sink: object with `boolean onPiece(byte[])`.
 JNIEXPORT void JNICALL
-Java_com_hymt2_app_engine_NativeBridge_generate(JNIEnv *env, jobject, jlong h, jbyteArray prompt, jfloat temp,
+Java_com_tigertranslate_app_engine_NativeBridge_generate(JNIEnv *env, jobject, jlong h, jbyteArray prompt, jfloat temp,
                                                 jfloat topP, jint topK, jfloat repeat, jint maxNew,
                                                 jobject sink, jdoubleArray stats) {
     hymt::SamplingParams sp;
@@ -94,12 +94,12 @@ Java_com_hymt2_app_engine_NativeBridge_generate(JNIEnv *env, jobject, jlong h, j
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_hymt2_app_engine_NativeBridge_bench(JNIEnv *env, jobject, jlong h, jint pp, jint tg) {
+Java_com_tigertranslate_app_engine_NativeBridge_bench(JNIEnv *env, jobject, jlong h, jint pp, jint tg) {
     return env->NewStringUTF(engine_of(h)->bench(pp, tg).c_str());
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_hymt2_app_engine_NativeBridge_systemInfo(JNIEnv *env, jobject, jlong h) {
+Java_com_tigertranslate_app_engine_NativeBridge_systemInfo(JNIEnv *env, jobject, jlong h) {
     return env->NewStringUTF(engine_of(h)->describe().c_str());
 }
 

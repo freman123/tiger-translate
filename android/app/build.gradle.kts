@@ -5,16 +5,16 @@ plugins {
 }
 
 android {
-    namespace = "com.hymt2.app"
+    namespace = "com.tigertranslate.app"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.hymt2.app"
+        applicationId = "com.tigertranslate.app"
         minSdk = 29
         targetSdk = 33
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 9
+        versionName = "1.7"
 
         ndk { abiFilters += listOf("arm64-v8a") }
 
@@ -61,6 +61,9 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // Bundled GGUF assets must stay uncompressed so they can be mmap'd after first-run copy.
+    // onnx/tokens are read by sherpa-onnx directly from assets, also keep uncompressed.
+    androidResources { noCompress += listOf("gguf", "onnx", "txt") }
 
     packaging {
         // ggml loads backend .so files by path from nativeLibraryDir, so they must be extracted.
@@ -69,6 +72,8 @@ android {
 }
 
 dependencies {
+    // Fully on-device multilingual ASR (ZH/EN/JA/KO/YUE), no network/system engine needed.
+    implementation(files("libs/sherpa-onnx-2.0.3.aar"))
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")

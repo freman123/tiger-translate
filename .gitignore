@@ -9,3 +9,6 @@ android/app/build/
 android/app/.cxx/
 *.apk
 *.gguf
+*.onnx
+# sherpa-onnx AAR (52MB) 允许提交，保证开源后可重新构建；如不想放入仓库可取消下一行注释
+# *.aar

@@ -1,131 +1,68 @@
-[English](README.en.md) | [简体中文](README.md)
+# 虎的翻译助理 · Tiger Translate
 
-# Hy-MT2 on Android (Rockchip / Qualcomm)
+<p align="center">
+  <img src="android/app/src/main/res/drawable-nodpi/tiger_badge.png" width="128" alt="Tiger Translate">
+</p>
 
-在 Android 手机和开发板上本地运行腾讯混元翻译模型 [Hy-MT2](https://github.com/Tencent-Hunyuan/Hy-MT2) 1.8B 的 App 与工具链。
-基于 llama.cpp，包含 1.25-bit（STQ1_0）内核移植、预填充优化、线程池修复，以及按 SoC 自动选择后端和线程策略的 Kotlin/Compose 应用。
+完全离线的安卓翻译 App。基于腾讯混元 `HY-MT1.5-1.8B` 的 1.25-bit 量化模型，**所有翻译在本机完成，文字不上传、不联网也能用**。
 
-Run Tencent's Hy-MT2 1.8B translation model fully on-device on Android: a llama.cpp-based JNI engine with the 1.25-bit
-STQ1_0 kernel, a faster prefill kernel, a threadpool fix, and a Compose app that picks backend and core pinning per SoC.
+软件免费、无广告、无内购。如果你觉得好用，欢迎到文末打赏支持后续开发。
 
-<p align="center"><img src="docs/images/app-translate.png" width="320" alt="Hy-MT2 Translate on RK3588"></p>
-<p align="center"><sub>RK3588 板子上的截图：英→中翻译，1.25-bit 模型，4 个大核。底部统计来自一句很短的文本（41 个提示词 token、12 个输出 token），
-首 token 与预热占比大，速度低于下方稳态基准。</sub></p>
+---
 
-## 状态 / Status
+## 功能
 
-| 平台 | 状态 | 说明 |
-|---|---|---|
-| Rockchip RK3588 | **已在真机实测** | CPU（NEON dotprod）路径，见下方数据 |
-| Qualcomm Snapdragon | **已在 1 台真机实测**（骁龙 8 Elite） | Hexagon NPU / Adreno OpenCL / CPU 均跑通；其他骁龙型号（HTP v73/v75/v81、Adreno 7xx）未测，详见 [docs/snapdragon.md](docs/snapdragon.md) |
+- **37 种语言互译**，使用官方 HY-MT1.5 提示词模板
+- **离线语音识别**：内置 SenseVoice（中 / 英 / 日 / 韩 / 粤语自动检测）；俄 / 德 / 西 / 法 / 丹麦等 1600+ 小语种可在设置里按需下载 Omnilingual 模型，下载后同样完全离线
+- **语音模型手动切换**：自动分流 / 仅 SenseVoice / 仅 Omnilingual / 双模型对比
+- **译文朗读、一键复制、清除文字**
+- **界面语言**：简体中文 / English / 日本語 / 한국어
+- **设置页**：模型信息、语音模型下载与切换、诊断日志、关于
 
-RK3588 的 Mali GPU 和 NPU 在测试固件上走不通（OpenCL 后端不接受 Mali、Vulkan 只有 1.1、NPU 驱动 v0.8.2 过旧）。详见 [docs/rk3588.md](docs/rk3588.md)。
+## 下载安装
 
-## 实测数据（RK3588，4×Cortex-A76 大核）
+👉 **[前往 Releases 下载最新版 APK](https://github.com/freman123/tiger-translate/releases/latest)**（当前 v1.7）
 
-| 模型 | 大小 | 预填充 pp (t/s) | 解码 tg (t/s) |
-|---|---|---|---|
-| **STQ1_0 1.25bit + `token_embd` 降为 Q4_0（推荐）** | 375 MB | 46.5 | **24.8**（命令行）/ 22.2（App 内） |
-| STQ1_0 原版 | 436 MB | 32.5（优化后 46.2） | 21.7–22.4 |
-| Q4_0（4x4 repack） | 1.0 GB | **77.1** | 19.2（App 内 18.0） |
-| Q4_K_M | 1.05 GB | 60.5 | 17.8 |
+- 文件：`Tiger Translate-1.25bit-v1.7.apk`，约 763 MB
+- 要求：Android 10（API 29）及以上，**arm64-v8a** 机型（绝大多数现代手机）
+- 空间：首次启动会把内置模型解压到应用私有目录，请预留约 700 MB 可用空间
+- 安装：下载后直接安装，系统提示时允许"安装未知来源应用"即可（debug 签名，无需额外操作）
 
-解码受内存带宽限制，模型越小越快；预填充受计算限制，Q4_0 最快。完整表格与复现方法：[docs/benchmarks.md](docs/benchmarks.md)。
+> 提示：新包名 `com.tigertranslate.app` 与旧版是两个独立应用，可以同时安装；确认新版正常后再卸载旧版。
 
-## 实测数据（骁龙 8 Elite / SM8750，荣耀 PPG-AN00，Android 17）
+## 打赏支持
 
-| 模型 | 后端 | 预填充 pp128 (t/s) | 解码 tg64 (t/s) |
-|---|---|---|---|
-| **Q4_0（1.0 GB，推荐）** | **Hexagon NPU（HTP v79）** | **1916**（App 内 1605） | **43.6**（App 内 43.1） |
-| Q4_0 | CPU，6 线程 | 163 | 42.1 |
-| Q4_0 | Adreno 830 OpenCL | 212 | 16.6 |
-| **STQ1_0 1.25bit（436 MB）** | CPU，cpu0–5，6 线程 | 80（App 内 68） | 36（App 内 29） |
+软件永久免费。如果它帮你省过一次查词、完成过一次跨国对话，可以考虑请我喝杯咖啡 —— 你的支持会用于后续的语言扩展和 bug 修复。
 
-- NPU 预填充约是 CPU 的 12 倍；解码受内存带宽限制，NPU 和 CPU 差不多，1.25-bit 模型用不到一半的字节就跑到 36 t/s。
-- 骁龙 8 Elite 的两个 prime 核（cpu6/7）和其他线程一起自旋时，ggml 线程池会停滞（预填充掉到 9–15 t/s，解码卡死），
-  所以 App 只绑 cpu0–5；各种绑核组合的数据见 [docs/benchmarks.md](docs/benchmarks.md)。
-- 一台手机、安静环境、未做持续负载的降频测试；Q8_0 / Q4_K_M 在 NPU 上的速度、峰值内存、其他骁龙型号未测。
+👉 **[爱发电打赏页](https://afdian.com/a/freman-tiger)**
 
-## 做了什么
+爱发电是按月赞助的会员制，选 **1 个月**即相当于一次性打赏对应金额（也可一次选 3/6/12 个月长期支持）：
 
-- **STQ1_0 内核移植**：Tencent 的 1.25-bit 模型依赖上游 llama.cpp 未合并的 [PR #22836](https://github.com/ggml-org/llama.cpp/pull/22836)，
-  这里把它移植到较新的 master（`patches/llama.cpp/0001–0003`，原作者 jinlongsong）。
-- **预填充 +43%**：给 STQ1_0 写了 2×2 dotprod tile 内核（每个权重块解码一次、与两列激活相乘），输出与原内核逐字节一致（`0004`）。
-- **解码 +14%**：`token_embd`（同时是 lm_head，占模型近一半）从 Q6_K 降为 Q4_0（`scripts/requant_embd.py`），抽样的中/英/日译文基本一致。
-- **线程池修复**：`GGML_BACKEND_DL` 构建下，llama.cpp 只给其中一个 CPU 后端设置线程池，调度器却在另一个后端上计算，
-  导致每个 token 都新建一批线程、核心被降到最低频。修复后 App 内解码 17 → 22 t/s（`0005`）。
-- **Android App**（`android/`）：JNI 引擎 + Compose 翻译界面、38 种语言、官方 Hy-MT2 提示词模板、流式输出、SoC 检测、
-  大核绑定、双线程池策略、无头基准（`BenchActivity`）。
+| 档位 | 金额 | 说明 |
+| --- | --- | --- |
+| ☕ 一杯咖啡 | ¥6/月 | 感谢支持，帮我续杯 |
+| 🍱 一顿午饭 | ¥20/月 | 支持继续开发 |
+| 💛 大大的感谢 | ¥50/月 | 感谢你花时间做这个 App |
+| 👑 赞助人 | ¥100/月 | 长期支持，进入致谢名单 |
 
-## 快速开始
+爱发电支持微信 / 支付宝，平台抽成 6%（到手 94%）。以上档位与金额可按需调整。
 
-需要：Android SDK + NDK 28.2.13676358、CMake、Ninja、JDK 17。
+## 关于
 
-```bash
-# 1. 获取并打补丁 llama.cpp（固定在 master de7fa0a）；GitHub 不通时用 LLAMA_GIT_URL=<镜像> 覆盖
-scripts/setup_llama.sh
+- **制作时间**：2026 年 12 月
+- **联系邮箱**：26759921@163.com
+- 有问题、建议或想反馈某语言识别不准，欢迎发邮件，附上设置页里的诊断日志截图。
 
-# 2. 准备模型（见下）后，构建并安装 App
-cd android
-./gradlew-run.sh :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+## 技术实现
 
-### 模型
+基于 llama.cpp 的 JNI 推理引擎 + Jetpack Compose 界面，内置 1.25-bit（STQ1_0）内核移植、预填充优化和线程池修复。语音识别使用 sherpa-onnx。
 
-**App 内直接下载**：打开 App，未安装的模型会显示在 “Download a model”，点 Download 即可，断点续传、自动校验 SHA-256，
-1.25-bit 模型的类型 id（42→43）也由 App 自动修正。按设备推荐：带 Hexagon NPU 的骁龙推荐 Q4_0，其他设备推荐 1.25-bit。
-
-**下载源默认是魔搭（ModelScope）**，国内可直连；hf-mirror.com 和 Hugging Face 仅作失败时的兜底。三处文件名与 SHA-256 完全一致。
-来源仓库：[AngelSlim/Hy-MT2-1.8B-1.25Bit-GGUF](https://modelscope.cn/models/AngelSlim/Hy-MT2-1.8B-1.25Bit-GGUF)、
-[unsloth/Hy-MT2-1.8B-GGUF](https://modelscope.cn/models/unsloth/Hy-MT2-1.8B-GGUF)。模型文件不在本仓库里，使用前请遵守 Hy-MT2 的许可。
-
-没网或想用别的量化？手动安装、校验值、构建脚本在没有 GitHub 时的替代方式，见 [docs/models.md](docs/models.md)。
-App 里的 **Import** 按钮也可以选本地文件。
-
-### 命令行基准
-
-```bash
-scripts/build_android_cpu.sh                      # armv8.2-a+dotprod+fp16（RK3588 / A76）
-adb push build/cpu-a76/bin/. /data/local/tmp/hymt2/lib/
-adb shell "cd /data/local/tmp/hymt2 && LD_LIBRARY_PATH=lib taskset f0 ./lib/llama-bench -m <model>.gguf -t 4 -p 64 -n 32"
-```
-
-`taskset f0` 把进程限制在 RK3588 的大核（cpu4–7）。线程数不要超过绑定的核数，否则预填充会塌到约 10 t/s。
-
-### 高通
-
-```bash
-SD_DL=1 scripts/build_snapdragon.sh # Docker 里构建 Hexagon / Adreno OpenCL 插件（App 用）；不带 SD_DL 是 adb 命令行用的整体构建
-scripts/stage_snapdragon_libs.sh     # 拷到 android/app/src/main/jniLibs/arm64-v8a/
-```
-
-运行方式、各量化格式在各后端的支持矩阵、基准清单见 [docs/snapdragon.md](docs/snapdragon.md)。
-按源码，Hexagon 和 Adreno 支持 Q4_0 但不支持 STQ1_0；STQ1_0 只走 CPU。**已在骁龙 8 Elite（荣耀 PPG-AN00，Android 17）上实测：Q4_0 走 Hexagon NPU 预填充约 1900 t/s、解码约 43 t/s；STQ1_0 走 CPU 解码约 36 t/s。** App 用的是 `SD_DL=1 scripts/build_snapdragon.sh`（插件形式的后端），不是默认的整体构建。
-
-## 已知限制
-
-- 2-bit（Q2_0C）模型不支持：上游没有对应内核，格式未公开。
-- App 内解码约 22 t/s，命令行 24.8 t/s，还差一点。
-- 单元测试只覆盖 `RuntimePolicy` / `CpuTopology` / `SocDetector`（9 个用例，JVM）；JNI 引擎和 UI 没有测试。
-- 骁龙 8 Elite 上 STQ1_0 在 prime 核（cpu6/7）上线程池会停滞，App 已避开它们；根因未查明。
-- 本仓库的 Android 前端参考了 [google-ai-edge/gallery](https://github.com/google-ai-edge/gallery) 的交互思路，没有复用其代码。
-
-## 目录
-
-```
-android/            Kotlin + Compose 应用与 JNI 引擎
-patches/llama.cpp/  对 llama.cpp 的 5 个补丁
-scripts/            构建、模型转换、基准脚本
-docs/               models / benchmarks / rk3588 / snapdragon
-```
+完整的测试平台数据、基准和构建说明见 [README-upstream.md](README-upstream.md)。
 
 ## 许可
 
-本仓库代码以 [MIT](LICENSE) 发布。`patches/llama.cpp/` 是对 llama.cpp（MIT）的衍生修改，仍遵循其许可，
-其中 `0001–0003` 来自上游 PR #22836（作者 jinlongsong）。**模型权重不包含在内**，受 Hy-MT2 自己的许可约束，请自行查阅。
+- **代码**：MIT 协议（fork 自 [dodola/hy-mt2-android](https://github.com/dodola/hy-mt2-android)）
+- **模型权重**：遵循腾讯 Hy-MT 系列模型许可协议
+- **语音识别**：sherpa-onnx（Apache-2.0）、SenseVoice、Omnilingual ASR 各自遵循其原许可
 
-## 致谢
-
-[Tencent Hunyuan Hy-MT2](https://github.com/Tencent-Hunyuan/Hy-MT2)、[llama.cpp](https://github.com/ggml-org/llama.cpp)、
-STQ1_0 内核作者（PR #22836）。
+> 重新分发包含模型权重的 APK 前，请自行确认模型许可条款是否允许再分发。

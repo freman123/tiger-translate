@@ -1,4 +1,4 @@
-# 虎的翻译助理 · Tiger Translate
+# 虎的AI翻译助理 · Tiger Translate
 
 <p align="center">
   <img src="android/app/src/main/res/drawable-nodpi/tiger_badge.png" width="128" alt="Tiger Translate">
@@ -44,6 +44,8 @@
 | 自选金额 | 自定义/月 | 本方案可反复发电 |
 
 爱发电支持微信 / 支付宝，平台抽成 6%（到手 94%）。以上档位与金额可按需调整。
+
+> **注意**：由于爱发电只支持按月订阅制付费，各位大佬注意如不想多次打赏的话留意取消，谢谢。
 
 ## 关于
 

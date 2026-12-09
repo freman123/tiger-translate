@@ -41,11 +41,13 @@ if "%GH_TOKEN%"=="" (
 )
 
 echo.
+echo Repo is now slim (only ~650KB), push should be fast and reliable.
 echo Pushing with token (no login window will appear)...
 echo.
 
 REM Push using token embedded in URL - bypasses credential manager entirely
-git push "https://freman123:%GH_TOKEN%@github.com/freman123/tiger-translate.git" main
+REM --force: history was rewritten to drop the 52MB AAR, overwrite remote if any
+git push --force "https://freman123:%GH_TOKEN%@github.com/freman123/tiger-translate.git" main
 
 echo.
 if %ERRORLEVEL%==0 (
